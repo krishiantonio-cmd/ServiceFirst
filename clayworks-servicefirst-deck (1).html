@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clayworks × ServiceFirst CX</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg:#131211;
+  --card:#1a1816;
+  --border:#2a2725;
+  --copper:#c4865a;
+  --copper-dim:#9a6a45;
+  --cream:#e8e4de;
+  --dim:#8a8580;
+  --dim2:#5a5652;
+}
+
+html,body{
+  height:100%;width:100%;overflow:hidden;
+  background:var(--bg);color:var(--cream);
+  font-family:'Inter',sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+.deck{position:relative;width:100%;height:100%;overflow:hidden}
+
+.slide{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  display:flex;flex-direction:column;
+  opacity:0;pointer-events:none;
+  transition:opacity .5s ease, transform .5s ease;
+  transform:translateY(12px);
+  padding:0;
+}
+.slide.active{opacity:1;pointer-events:auto;transform:translateY(0)}
+
+/* Header */
+.header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:20px 56px;
+  border-bottom:1px solid var(--border);
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;letter-spacing:2.5px;
+  text-transform:uppercase;
+  flex-shrink:0;
+}
+.header-left{color:var(--cream)}
+.header-left .x{color:var(--copper);margin:0 6px}
+.header-right{color:var(--dim)}
+.header-sub{color:var(--copper);font-size:10px;letter-spacing:2px;margin-top:2px}
+
+/* Corner bracket */
+.corner{
+  position:fixed;top:12px;left:12px;z-index:100;
+  width:28px;height:28px;
+  border-left:2px solid var(--dim2);
+  border-top:2px solid var(--dim2);
+}
+.corner-br{
+  position:fixed;bottom:12px;left:12px;z-index:100;
+  width:28px;height:28px;
+  border-left:2px solid var(--dim2);
+  border-bottom:2px solid var(--dim2);
+}
+
+/* Sunburst */
+.sunburst{
+  position:fixed;right:16px;z-index:100;
+  top:50%;transform:translateY(-50%);
+  width:32px;height:32px;
+  color:var(--copper-dim);opacity:.6;
+}
+
+/* Content area */
+.content{flex:1;overflow:hidden;padding:0 56px;display:flex;flex-direction:column;justify-content:center}
+
+/* Footer */
+.footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 56px;
+  border-top:1px solid var(--border);
+  flex-shrink:0;
+}
+.footer-meta{
+  display:flex;gap:40px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:2px;
+  text-transform:uppercase;
+}
+.footer-meta dt{color:var(--dim);margin-bottom:2px}
+.footer-meta dd{color:var(--cream)}
+
+.nav{display:flex;gap:0}
+.nav button{
+  width:44px;height:44px;
+  background:transparent;border:1px solid var(--border);
+  color:var(--cream);cursor:pointer;
+  font-size:16px;display:flex;align-items:center;justify-content:center;
+  transition:background .2s,border-color .2s;
+}
+.nav button:hover{background:var(--card);border-color:var(--dim2)}
+.nav button:first-child{border-right:none}
+
+.page-num{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;letter-spacing:2px;
+  color:var(--dim);
+}
+.page-num .cur{color:var(--cream)}
+
+/* Typography */
+.eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;letter-spacing:3px;
+  text-transform:uppercase;
+  color:var(--copper);
+  margin-bottom:16px;
+}
+.headline{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(48px, 6vw, 80px);
+  line-height:1.05;
+  font-weight:400;
+  color:var(--cream);
+  margin-bottom:24px;
+}
+.headline i,.headline em{
+  font-style:italic;color:var(--copper);
+}
+.body{
+  font-size:18px;line-height:1.65;
+  color:var(--dim);
+  max-width:680px;
+}
+.body strong{color:var(--cream);font-weight:500}
+
+/* Cards row */
+.cards{display:flex;gap:0;margin-top:40px}
+.card{
+  flex:1;border:1px solid var(--border);
+  padding:28px 24px;
+  display:flex;flex-direction:column;
+}
+.card + .card{border-left:0}
+.card-num{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:2.5px;
+  text-transform:uppercase;
+  color:var(--copper);
+  margin-bottom:12px;
+}
+.card-title{
+  font-family:'Playfair Display',serif;
+  font-size:22px;font-weight:500;
+  color:var(--cream);
+  margin-bottom:10px;
+  line-height:1.25;
+}
+.card-body{
+  font-size:13px;line-height:1.6;
+  color:var(--dim);
+}
+.card-arrow{
+  color:var(--copper);font-size:18px;margin-top:auto;padding-top:16px;
+}
+
+/* Grid table for cadence */
+.cadence-table{
+  display:grid;
+  grid-template-columns:100px repeat(7,1fr);
+  border:1px solid var(--border);
+  margin-top:32px;
+}
+.cadence-table .cell{
+  padding:14px 10px;
+  border:1px solid var(--border);
+  font-size:11px;
+  display:flex;align-items:center;justify-content:center;
+  text-align:center;
+}
+.cadence-table .cell.header{
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:2px;text-transform:uppercase;
+  color:var(--dim);font-size:10px;
+}
+.cadence-table .cell.label{
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:1px;font-size:11px;
+  color:var(--cream);justify-content:flex-start;
+}
+.cadence-table .cell.active{
+  background:var(--copper);color:var(--bg);
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:1.5px;
+  text-transform:uppercase;font-weight:500;
+}
+.cadence-table .cell.active.dim{
+  background:var(--copper-dim);
+}
+
+/* Roadmap rows */
+.roadmap{margin-top:32px}
+.roadmap-row{
+  display:grid;
+  grid-template-columns:80px 200px 1fr;
+  gap:0;
+  padding:28px 0;
+  border-top:1px solid var(--border);
+  align-items:start;
+}
+.roadmap-num{
+  font-family:'Playfair Display',serif;
+  font-style:italic;font-size:42px;
+  color:var(--copper);line-height:1;
+}
+.roadmap-phase{padding-right:32px}
+.roadmap-phase .week{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--dim);margin-bottom:4px;
+}
+.roadmap-phase .phase-title{
+  font-family:'Playfair Display',serif;
+  font-size:20px;font-weight:500;
+  color:var(--cream);
+}
+.roadmap-detail{
+  font-size:14px;line-height:1.65;
+  color:var(--dim);
+  padding-top:4px;
+}
+
+/* Questions */
+.questions{margin-top:16px}
+.question{
+  padding:32px 0;
+  border-top:1px solid var(--border);
+  display:grid;
+  grid-template-columns:80px 1fr;
+  gap:0;align-items:start;
+}
+.q-num{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;color:var(--copper);
+  letter-spacing:1.5px;
+  padding-top:8px;
+}
+.q-text{
+  font-family:'Playfair Display',serif;
+  font-style:italic;
+  font-size:clamp(22px, 3vw, 30px);
+  line-height:1.4;
+  color:var(--cream);
+  opacity:.85;
+}
+
+/* Commitment cards */
+.commit-cards{display:flex;gap:0;margin-top:40px}
+.commit-card{
+  flex:1;border:1px solid var(--border);
+  padding:32px 28px;
+}
+.commit-card + .commit-card{border-left:0}
+.commit-num{
+  font-family:'Playfair Display',serif;
+  font-style:italic;font-size:56px;
+  color:var(--copper);line-height:1;
+  margin-bottom:20px;opacity:.7;
+}
+.commit-title{
+  font-family:'Playfair Display',serif;
+  font-size:22px;font-weight:600;
+  color:var(--cream);
+  margin-bottom:12px;line-height:1.3;
+}
+.commit-body{font-size:13px;line-height:1.65;color:var(--dim)}
+
+/* Title slide specifics */
+.title-headline{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(56px, 7.5vw, 96px);
+  line-height:1.0;font-weight:400;
+  color:var(--cream);
+  margin-bottom:32px;
+}
+.title-headline em{font-style:italic;color:var(--copper)}
+.title-sub{
+  font-size:19px;line-height:1.6;
+  color:var(--dim);max-width:720px;
+}
+
+/* Bottom note */
+.bottom-note{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--dim);
+  text-align:center;
+  padding:12px 0;
+}
+
+/* Two col layout */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.two-col .body{max-width:100%}
+
+/* Email mockup */
+.email-mock{
+  background:#f5f2ed;color:#1a1816;
+  padding:32px;border-radius:2px;
+  max-width:520px;
+}
+.email-from{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:#8a8580;margin-bottom:16px;
+}
+.email-subject{
+  font-size:17px;font-weight:600;
+  margin-bottom:16px;line-height:1.4;
+}
+.email-body{font-size:14px;line-height:1.7;color:#3a3632}
+.email-body .highlight{
+  background:rgba(196,134,90,.2);
+  border-bottom:1.5px solid var(--copper);
+  padding:0 2px;
+}
+.email-sig{margin-top:16px;color:#8a8580;font-size:13px}
+
+/* Signal labels */
+.signals{margin-top:24px}
+.signals-title{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;letter-spacing:2.5px;
+  text-transform:uppercase;
+  color:var(--copper);margin-bottom:20px;
+}
+.signal-item{
+  padding:14px 0;border-top:1px solid var(--border);
+}
+.signal-name{
+  font-family:'Playfair Display',serif;
+  font-style:italic;font-size:18px;
+  color:var(--cream);margin-bottom:4px;
+}
+.signal-desc{font-size:12px;color:var(--dim);line-height:1.5}
+
+@media(max-width:900px){
+  .header,.footer,.content{padding-left:24px;padding-right:24px}
+  .cards,.commit-cards{flex-direction:column}
+  .card+.card,.commit-card+.commit-card{border-left:1px solid var(--border);border-top:0}
+  .two-col{grid-template-columns:1fr;gap:32px}
+  .cadence-table{font-size:9px;grid-template-columns:70px repeat(7,1fr)}
+  .roadmap-row{grid-template-columns:60px 1fr;gap:12px}
+  .roadmap-detail{grid-column:1/-1;padding-top:8px}
+  .question{grid-template-columns:60px 1fr}
+  .corner,.corner-br,.sunburst{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="corner"></div>
+<div class="corner-br"></div>
+<svg class="sunburst" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="currentColor" stroke-width="1.2">
+    <line x1="16" y1="0" x2="16" y2="32"/>
+    <line x1="0" y1="16" x2="32" y2="16"/>
+    <line x1="3.3" y1="3.3" x2="28.7" y2="28.7"/>
+    <line x1="28.7" y1="3.3" x2="3.3" y2="28.7"/>
+    <line x1="16" y1="0" x2="16" y2="32" transform="rotate(22.5 16 16)"/>
+    <line x1="16" y1="0" x2="16" y2="32" transform="rotate(67.5 16 16)"/>
+    <line x1="16" y1="0" x2="16" y2="32" transform="rotate(112.5 16 16)"/>
+    <line x1="16" y1="0" x2="16" y2="32" transform="rotate(157.5 16 16)"/>
+  </g>
+</svg>
+
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1: TITLE -->
+  <div class="slide active" data-slide="0">
+    <div class="header">
+      <div class="header-left">CLAYWORKS <span class="x">×</span> SERVICEFIRST</div>
+      <div class="header-right">CONFIDENTIAL · 30 JUN 2026</div>
+    </div>
+    <div class="content">
+      <div class="eyebrow">INTRO DECK · PREPARED FOR K. JAOCHICO-ENCOMIENDA</div>
+      <div class="title-headline">Pipeline<br>engineering<br>for <em>ServiceFirst</em>.</div>
+      <div class="title-sub">A signal-driven outbound engine for ServiceFirst CX, built to fill the same kind of pipeline ServiceFirst builds for its clients. For ServiceFirst itself.</div>
+    </div>
+    <div class="footer">
+      <div class="footer-meta">
+        <dl><dt>PREPARED BY</dt><dd>IYA ANTONIO</dd></dl>
+        <dl><dt>FOR</dt><dd>K. JAOCHICO-ENCOMIENDA · SERVICEFIRST CX</dd></dl>
+      </div>
+      <div class="nav">
+        <button onclick="prev()">←</button>
+        <button onclick="next()">→</button>
+      </div>
+      <div class="page-num"><span class="cur">01</span> / 07</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: DIAGNOSIS -->
+  <div class="slide" data-slide="1">
+    <div class="header">
+      <div class="header-left">CLAYWORKS <span class="x">×</span> SERVICEFIRST</div>
+      <div class="header-right">01 · DIAGNOSIS</div>
+    </div>
+    <div class="content">
+      <div class="eyebrow">THE OPPORTUNITY</div>
+      <div class="headline">ServiceFirst delivers<br><em>world-class</em> CX<br>to global brands.</div>
+      <div style="height:40px"></div>
+      <div class="two-col">
+        <div class="body">
+          You've built a reputation for running CX operations that scale. The kind of service that keeps clients renewing year after year.<br><br>
+          But <strong>filling ServiceFirst's own pipeline</strong> rarely gets the same engineering as the operations built for clients. The US roadshow signals ambition. Clayworks can turn that ambition into a repeatable engine.
+        </div>
+        <div>
+          <div class="eyebrow" style="margin-bottom:12px">WHY NOW</div>
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div style="padding:14px 0;border-top:1px solid var(--border)">
+              <div style="font-family:'Playfair Display',serif;font-size:17px;color:var(--cream);margin-bottom:4px">US expansion in motion</div>
+              <div style="font-size:12px;color:var(--dim);line-height:1.5">SF roadshow, stateside BD. The timing aligns.</div>
+            </div>
+            <div style="padding:14px 0;border-top:1px solid var(--border)">
+              <div style="font-family:'Playfair Display',serif;font-size:17px;color:var(--cream);margin-bottom:4px">Strong team, finite bandwidth</div>
+              <div style="font-size:12px;color:var(--dim);line-height:1.5">Your outbound team is good. Adding volume without adding headcount is the unlock.</div>
+            </div>
+            <div style="padding:14px 0;border-top:1px solid var(--border)">
+              <div style="font-family:'Playfair Display',serif;font-size:17px;color:var(--cream);margin-bottom:4px">External partner on the table</div>
+              <div style="font-size:12px;color:var(--dim);line-height:1.5">You're already evaluating BD partners. We want to be in that conversation.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <div class="footer-meta"></div>
+      <div class="nav"><button onclick="prev()">←</button><button onclick="next()">→</button></div>
+      <div class="page-num"><span class="cur">02</span> / 07</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: THE ENGINE -->
+  <div class="slide" data-slide="2">
+    <div class="header">
+      <div class="header-left">CLAYWORKS <span class="x">×</span> SERVICEFIRST</div>
+      <div class="header-right">02 · THE ENGINE</div>
+    </div>
+    <div class="content">
+      <div class="eyebrow">HOW MEETINGS GET BUILT</div>
+      <div class="headline">The engine,<br>in <em>one diagram</em>.</div>
+      <div class="cards">
+        <div class="card">
+          <div class="card-num">01 · INPUT</div>
+          <div class="card-title">Signals</div>
+          <div class="card-body">Funding rounds, headcount jumps, expansion announcements, hiring patterns, exec moves.</div>
+          <div class="card-arrow">→</div>
+        </div>
+        <div class="card">
+          <div class="card-num">02 · ENRICH</div>
+          <div class="card-title">Clay-powered data</div>
+          <div class="card-body">100+ providers stacked into waterfalls. Verified contact, role, intent score.</div>
+          <div class="card-arrow">→</div>
+        </div>
+        <div class="card">
+          <div class="card-num">03 · PERSONALIZE</div>
+          <div class="card-title">1:1 messaging</div>
+          <div class="card-body">AI-assisted, human-finished. Every touch reflects a real signal.</div>
+          <div class="card-arrow">→</div>
+        </div>
+        <div class="card">
+          <div class="card-num">04 · DELIVER</div>
+          <div class="card-title">Multi-channel</div>
+          <div class="card-body">Email, LinkedIn, phone. Choreographed, not blasted.</div>
+          <div class="card-arrow">→</div>
+        </div>
+        <div class="card">
+          <div class="card-num">05 · OUTPUT</div>
+          <div class="card-title">Qualified meetings</div>
+          <div class="card-body">Booked into ServiceFirst's calendar against criteria agreed at kickoff.</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <div class="footer-meta"></div>
+      <div class="nav"><button onclick="prev()">←</button><button onclick="next()">→</button></div>
+      <div class="page-num"><span class="cur">03</span> / 07</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: CHOREOGRAPHY -->
+  <div class="slide" data-slide="3">
+    <div class="header">
+      <div class="header-left">CLAYWORKS <span class="x">×</span> SERVICEFIRST</div>
+      <div class="header-right">03 · CHOREOGRAPHY</div>
+    </div>
+    <div class="content">
+      <div class="eyebrow">TOUCH CADENCE / ILLUSTRATIVE TWO-WEEK SEQUENCE</div>
+      <div class="headline">Four channels,<br>one <em>cadence</em>.</div>
+      <div class="cadence-table">
+        <div class="cell header"></div>
+        <div class="cell header">DAY 1</div>
+        <div class="cell header">DAY 3</div>
+        <div class="cell header">DAY 5</div>
+        <div class="cell header">DAY 7</div>
+        <div class="cell header">DAY 10</div>
+        <div class="cell header">DAY 12</div>
+        <div class="cell header">DAY 14</div>
+
+        <div class="cell label">Email</div>
+        <div class="cell active">OPEN</div>
+        <div class="cell"></div>
+        <div class="cell active">BUMP</div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell active dim">NEW ANGLE</div>
+        <div class="cell active dim">BREAK-UP</div>
+
+        <div class="cell label">LinkedIn</div>
+        <div class="cell"></div>
+        <div class="cell active">CONNECT</div>
+        <div class="cell"></div>
+        <div class="cell active dim">VOICE DM</div>
+        <div class="cell"></div>
+        <div class="cell active dim">COMMENT</div>
+        <div class="cell"></div>
+
+        <div class="cell label">Phone</div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+        <div class="cell active">COLD CALL 1</div>
+        <div class="cell"></div>
+        <div class="cell active dim">COLD CALL 2</div>
+        <div class="cell"></div>
+        <div class="cell"></div>
+      </div>
+    </div>
+    <div class="footer">
+      <div class="footer-meta"></div>
+      <div class="nav"><button onclick="prev()">←</button><button onclick="next()">→</button></div>
+      <div class="page-num"><span class="cur">04</span> / 07</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: PROOF -->
+  <div class="slide" data-slide="4">
+    <div class="header">
+      <div class="header-left">CLAYWORKS <span class="x">×</span> SERVICEFIRST</div>
+      <div class="header-right">04 · PROOF</div>
+    </div>
+    <div class="content">
+      <div class="eyebrow">A REAL EXAMPLE, WRITTEN FOR A REAL SIGNAL</div>
+      <div class="headline">What <em>"personalized"</em><br>actually means.</div>
+      <div style="height:24px"></div>
+      <div class="two-col">
+        <div class="email-mock">
+          <div class="email-from">FROM: clayworks BDR · TO: VP Operations, [scaling SaaS]</div>
+          <div class="email-subject">Manila, Austin, and the 2 AM Slack problem</div>
+          <div class="email-body">
+            Hi [name],<br><br>
+            Saw <span class="highlight">your Series B close last quarter</span> and the <span class="highlight">twelve CS roles you posted in Austin and Manila this month</span>. Usually a tell that 24-7 coverage just became a board priority.<br><br>
+            We work with one of the operators that built offshore CX for companies like yours. <span class="highlight">~3,000 seats across PH and LATAM</span>. Worth a 15-minute intro?<br><br>
+            <div class="email-sig">Iya</div>
+          </div>
+        </div>
+        <div>
+          <div class="signals">
+            <div class="signals-title">THREE SIGNALS, ONE EMAIL</div>
+            <div class="signal-item">
+              <div class="signal-name">Funding event</div>
+              <div class="signal-desc">Pulled from Crunchbase via Clay enrichment, time-bounded.</div>
+            </div>
+            <div class="signal-item">
+              <div class="signal-name">Hiring pattern</div>
+              <div class="signal-desc">Job board scrape. Count + city + role family combined into a single signal.</div>
+            </div>
+            <div class="signal-item">
+              <div class="signal-name">Sector tell</div>
+              <div class="signal-desc">"24-7 coverage" reframes the problem in their language, not ours.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <div class="footer-meta"></div>
+      <div class="nav"><button onclick="prev()">←</button><button onclick="next()">→</button></div>
+      <div class="page-num"><span class="cur">05</span> / 07</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: COMMITMENTS -->
+  <div class="slide" data-slide="5">
+    <div class="header">
+      <div class="header-left">CLAYWORKS <span class="x">×</span> SERVICEFIRST</div>
+      <div class="header-right">05 · ENGAGEMENT</div>
+    </div>
+    <div class="content">
+      <div class="eyebrow">HOW WE WORK</div>
+      <div class="headline">Three <em>commitments</em>,<br>nothing fancy.</div>
+      <div class="commit-cards">
+        <div class="commit-card">
+          <div class="commit-num">01</div>
+          <div class="commit-title">Volume scoped to ServiceFirst's ICP</div>
+          <div class="commit-body">Monthly meeting target agreed before kickoff, against criteria you sign off on. Not a generic SLA.</div>
+        </div>
+        <div class="commit-card">
+          <div class="commit-num">02</div>
+          <div class="commit-title">Performance-backed</div>
+          <div class="commit-body">If the agreed volume isn't reached in a month, the engagement keeps running until it is.</div>
+        </div>
+        <div class="commit-card">
+          <div class="commit-num">03</div>
+          <div class="commit-title">Earned month to month</div>
+          <div class="commit-body">No multi-year contracts. The work stays because the work performs.</div>
+        </div>
+      </div>
+      <div class="bottom-note" style="margin-top:32px">PRICING SCOPED AFTER VOLUME IS AGREED · TRANSPARENT, SINGLE LINE ITEM</div>
+    </div>
+    <div class="footer">
+      <div class="footer-meta"></div>
+      <div class="nav"><button onclick="prev()">←</button><button onclick="next()">→</button></div>
+      <div class="page-num"><span class="cur">06</span> / 07</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: CLOSE -->
+  <div class="slide" data-slide="6">
+    <div class="header">
+      <div>
+        <div class="header-left">CLAYWORKS <span class="x">×</span> SERVICEFIRST</div>
+        <div class="header-sub">FOR THE EXPLORATORY CONVERSATION</div>
+      </div>
+      <div class="header-right">06 · NEXT</div>
+    </div>
+    <div class="content">
+      <div class="headline" style="margin-bottom:8px">Three <em>questions</em><br>worth answering<br>together.</div>
+      <div class="questions">
+        <div class="question">
+          <div class="q-num">Q ·<br>01</div>
+          <div class="q-text">Where would 10 extra qualified meetings a month for ServiceFirst CX actually go in your org today?</div>
+        </div>
+        <div class="question">
+          <div class="q-num">Q ·<br>02</div>
+          <div class="q-text">Is the bigger 2026 prize US enterprise clients, APAC expansion, or both?</div>
+        </div>
+        <div class="question">
+          <div class="q-num">Q ·<br>03</div>
+          <div class="q-text">What does "qualified" need to mean to be useful, not just interesting?</div>
+        </div>
+      </div>
+      <div style="padding-top:16px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--dim)">
+        IYA ANTONIO · CLAYWORKS · <span style="color:var(--copper)">IYA@CLAYWORKS.IO</span>
+      </div>
+    </div>
+    <div class="footer">
+      <div class="footer-meta"></div>
+      <div class="nav"><button onclick="prev()">←</button><button onclick="next()">→</button></div>
+      <div class="page-num"><span class="cur">07</span> / 07</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let current = 0;
+const total = 7;
+
+function go(n) {
+  if (n < 0 || n >= total) return;
+  document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+  current = n;
+  const slide = document.querySelector(`[data-slide="${current}"]`);
+  if (slide) slide.classList.add('active');
+  document.querySelectorAll('.page-num').forEach(el => {
+    el.innerHTML = `<span class="cur">${String(current+1).padStart(2,'0')}</span> / ${String(total).padStart(2,'0')}`;
+  });
+}
+function next() { go(current + 1) }
+function prev() { go(current - 1) }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+});
+
+// Touch/swipe support
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) { diff > 0 ? next() : prev(); }
+});
+</script>
+</body>
+</html>
